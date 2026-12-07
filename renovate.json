@@ -1,3 +1,19 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automerge": false,
+  "platformAutomerge": false,
+  "separateMinorPatch": true,
+  "packageRules": [
+    {
+      "description": "Automerge stable error-handling and test utility patches after CI",
+      "matchManagers": ["cargo"],
+      "matchDepTypes": ["workspace.dependencies"],
+      "matchFileNames": ["Cargo.toml"],
+      "matchPackageNames": ["anyhow", "thiserror", "tempfile"],
+      "matchCurrentVersion": "/^[1-9]\\d*\\.\\d+\\.\\d+$/",
+      "matchUpdateTypes": ["patch"],
+      "minimumReleaseAge": "7 days",
+      "automerge": true
+    }
+  ]
 }
