@@ -61,6 +61,10 @@ jobs:
           gh release download --pattern '*.deb' --dir site/deb/pool/ || true
 
           if ls site/deb/pool/*.deb 1>/dev/null 2>&1; then
+            if ! command -v apt-ftparchive >/dev/null 2>&1; then
+              sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils
+            fi
+
             cd site/deb
 
             # Generate Packages files per architecture
