@@ -87,6 +87,7 @@
           ];
 
           buildInputs = with pkgs; [
+            aws-lc
             openssl
           ] ++ lib.optionals stdenv.hostPlatform.isLinux [
             glib
