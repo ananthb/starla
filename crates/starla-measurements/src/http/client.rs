@@ -50,7 +50,9 @@ pub async fn execute_http_request(config: &HttpConfig) -> anyhow::Result<HttpRes
     let mut builder = Client::builder()
         .timeout(Duration::from_millis(config.timeout_ms))
         .danger_accept_invalid_certs(!config.verify_ssl)
-        .redirect(reqwest::redirect::Policy::none()); // Usually probes follow redirects manually or not at all
+        .redirect(reqwest::redirect::Policy::none()); // Usually probes follow
+                                                      // redirects manually or
+                                                      // not at all
 
     if let Some(ref v) = config.version {
         if v == "2" {

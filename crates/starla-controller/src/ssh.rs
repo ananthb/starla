@@ -628,7 +628,8 @@ impl SshConnection {
 /// Parse a registration server's or controller's INIT reply.
 pub fn parse_init_response(output: &str) -> anyhow::Result<InitResponse> {
     {
-        // Parse response line by line - the actual response may have multiple lines
+        // Parse response line by line - the actual response may have multiple
+        // lines
         let lines: Vec<&str> = output.lines().collect();
 
         if lines.is_empty() {
@@ -644,9 +645,9 @@ pub fn parse_init_response(output: &str) -> anyhow::Result<InitResponse> {
         match first_line {
             "OK" => {
                 // Parse additional lines for various info
-                // Registration server format: OK\nCONTROLLER <host> <port> ssh-rsa
-                // <key>\nREREGISTER <secs> Controller format: OK\nREMOTE_PORT
-                // <port>\nSESSION_ID <id>
+                // Registration server format: OK\nCONTROLLER <host> <port>
+                // ssh-rsa <key>\nREREGISTER <secs> Controller format:
+                // OK\nREMOTE_PORT <port>\nSESSION_ID <id>
                 // Parse all registration response fields before returning
                 let mut controller_host: Option<String> = None;
                 let mut controller_port: Option<u16> = None;
@@ -718,7 +719,8 @@ pub fn parse_init_response(output: &str) -> anyhow::Result<InitResponse> {
 
                 // Just OK with no additional info
                 // This could mean:
-                // 1. From reg server: probe key recognized but not registered yet
+                // 1. From reg server: probe key recognized but not registered
+                //    yet
                 // 2. From controller: should have REMOTE_PORT but doesn't
                 // Return Ok and let caller decide what to do
                 debug!("Got OK without CONTROLLER or REMOTE_PORT/SESSION_ID info");
@@ -766,7 +768,8 @@ impl SshConnection {
 
         debug!("KEEP session started, monitoring channel");
 
-        // Block until the KEEP channel closes: this is our connection health signal
+        // Block until the KEEP channel closes: this is our connection health
+        // signal
         while let Some(msg) = channel.wait().await {
             match msg {
                 ChannelMsg::Data { data } => {
@@ -909,7 +912,8 @@ impl SshConnection {
                         let reconnect = reconnect_signal.clone();
 
                         tokio::spawn(async move {
-                            // Open SSH direct-tcpip channel to controller's localhost:remote_port
+                            // Open SSH direct-tcpip channel to controller's
+                            // localhost:remote_port
                             debug!("Opening SSH channel for HTTP forward");
                             let session_guard = session.lock().await;
                             if session_guard.is_closed() {
@@ -930,7 +934,8 @@ impl SshConnection {
                                 return;
                             }
 
-                            // Add timeout to channel open to detect dead SSH sessions
+                            // Add timeout to channel open to detect dead SSH
+                            // sessions
                             let channel_result = tokio::time::timeout(
                                 std::time::Duration::from_secs(10),
                                 session_guard.channel_open_direct_tcpip(
@@ -981,9 +986,10 @@ impl SshConnection {
                             drop(session_guard);
 
                             // Bridge local stream with SSH channel.
-                            // Supports TCP half-close: when the local client finishes
-                            // sending (read returns 0), we send EOF to the SSH side
-                            // but keep reading the SSH response back to the client.
+                            // Supports TCP half-close: when the local client
+                            // finishes sending (read returns 0), we send EOF to
+                            // the SSH side but keep reading the SSH response
+                            // back to the client.
                             let mut local_buf = [0u8; 8192];
                             let mut local_done = false;
 
@@ -1198,8 +1204,8 @@ pub fn key_fingerprint(key: &PrivateKey) -> anyhow::Result<String> {
     let key_b64 = public_key.public_key_base64();
 
     // The SSH fingerprint is SHA256 of the raw public key wire format
-    // (type string length + type string + key data), which is what base64 decodes
-    // to
+    // (type string length + type string + key data), which is what base64
+    // decodes to
     use base64::Engine;
     let raw_bytes = base64::engine::general_purpose::STANDARD.decode(&key_b64)?;
     let hash = Sha256::digest(&raw_bytes);
