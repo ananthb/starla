@@ -29,6 +29,13 @@ pub struct RawSocket {
 }
 
 impl RawSocket {
+    fn register_socket(socket: Socket) -> io::Result<AsyncFd<Socket>> {
+        // SAFETY: `socket2::Socket` owns a valid, open file descriptor that
+        // remains open and unchanged for the lifetime of the `AsyncFd` (and
+        // `RawSocket` never mutably replaces the inner `Socket`).
+        Ok(unsafe { AsyncFd::register(socket)? })
+    }
+
     /// Create a new raw socket for the specified protocol and address family
     ///
     /// Tries DGRAM first (unprivileged), falls back to RAW if needed.
@@ -39,7 +46,7 @@ impl RawSocket {
                 socket.set_nonblocking(true)?;
                 trace!("Created unprivileged DGRAM ICMP socket");
                 return Ok(Self {
-                    inner: AsyncFd::new(socket)?,
+                    inner: Self::register_socket(socket)?,
                     protocol,
                     is_dgram: true,
                 });
@@ -52,7 +59,7 @@ impl RawSocket {
         trace!("Created privileged RAW socket");
 
         Ok(Self {
-            inner: AsyncFd::new(socket)?,
+            inner: Self::register_socket(socket)?,
             protocol,
             is_dgram: false,
         })
@@ -68,7 +75,7 @@ impl RawSocket {
         socket.set_nonblocking(true)?;
 
         Ok(Self {
-            inner: AsyncFd::new(socket)?,
+            inner: Self::register_socket(socket)?,
             protocol,
             is_dgram: socket_type == Type::DGRAM,
         })
@@ -83,7 +90,7 @@ impl RawSocket {
                 socket.bind(&(*addr).into())?;
                 trace!("Created bound unprivileged DGRAM ICMP socket");
                 return Ok(Self {
-                    inner: AsyncFd::new(socket)?,
+                    inner: Self::register_socket(socket)?,
                     protocol,
                     is_dgram: true,
                 });
@@ -95,7 +102,7 @@ impl RawSocket {
         socket.bind(&(*addr).into())?;
 
         Ok(Self {
-            inner: AsyncFd::new(socket)?,
+            inner: Self::register_socket(socket)?,
             protocol,
             is_dgram: false,
         })

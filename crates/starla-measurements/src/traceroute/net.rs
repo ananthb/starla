@@ -250,9 +250,11 @@ impl RawSock {
             setsockopt_int(&sock, libc::IPPROTO_IPV6, libc::IPV6_RECVHOPLIMIT, 1)?;
             setsockopt_int(&sock, libc::IPPROTO_IPV6, libc::IPV6_RECVTCLASS, 1)?;
         }
-        Ok(Self {
-            fd: AsyncFd::new(sock)?,
-        })
+        // SAFETY: `socket2::Socket` owns a valid, open file descriptor that
+        // remains open and unchanged for the lifetime of the `AsyncFd` (and
+        // `RawSock` never mutably replaces the inner `Socket`).
+        let fd = unsafe { AsyncFd::register(sock)? };
+        Ok(Self { fd })
     }
 
     fn sock(&self) -> &Socket {
