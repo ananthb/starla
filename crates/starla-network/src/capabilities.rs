@@ -19,7 +19,8 @@ pub fn has_net_raw() -> io::Result<bool> {
     #[cfg(not(target_os = "linux"))]
     {
         // On non-Linux (e.g. macOS), we can't check capabilities.
-        // We assume true, and let the socket creation fail if permission denied.
+        // We assume true, and let the socket creation fail if permission
+        // denied.
         Ok(true)
     }
 }

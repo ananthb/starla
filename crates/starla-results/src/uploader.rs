@@ -407,7 +407,8 @@ impl ResultUploader {
                 Ok(Ok(0)) => break,
                 Ok(Ok(n)) => response.extend_from_slice(&buf[..n]),
                 Ok(Err(e)) => {
-                    // Read error after we got some data is OK (connection close)
+                    // Read error after we got some data is OK (connection
+                    // close)
                     if response.is_empty() {
                         return Err(e.into());
                     }
@@ -464,7 +465,8 @@ impl ResultUploader {
                             anyhow::bail!("Upload rejected: {}", resp_body);
                         }
                     }
-                    // No body separator found but status was 200: treat as success
+                    // No body separator found but status was 200: treat as
+                    // success
                     debug!("Batch upload successful (no body): {} results", count);
                     self.metrics
                         .record_upload_duration(start_time.elapsed().as_secs_f64());

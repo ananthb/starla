@@ -1249,8 +1249,8 @@ async fn main() -> Result<()> {
                     }
                 }
 
-                // Step 3: Controller INIT - get REMOTE_PORT (may need to retry on
-                // WAIT/OK). Skipped when a cached session is reused.
+                // Step 3: Controller INIT - get REMOTE_PORT (may need to retry
+                // on WAIT/OK). Skipped when a cached session is reused.
                 let (remote_port, session_id) = if let Some((port, sid)) =
                     con_keep.reusable(unix_now())
                 {
@@ -1297,8 +1297,8 @@ async fn main() -> Result<()> {
                                 }
                             }
                             Ok(InitResponse::Ok) => {
-                                // Controller said OK but no REMOTE_PORT - retry after
-                                // delay
+                                // Controller said OK but no REMOTE_PORT - retry
+                                // after delay
                                 debug!(
                                     "Controller said OK but no REMOTE_PORT, retrying in 30 seconds"
                                 );
@@ -1330,8 +1330,8 @@ async fn main() -> Result<()> {
                             }
                             Ok(InitResponse::Refused { reason }) => {
                                 // atlasinit's REFUSED branch only writes
-                                // force_reg.sh; the wait before re-registering is
-                                // Starla's own, so a refusal does not spin.
+                                // force_reg.sh; the wait before re-registering
+                                // is Starla's own, so a refusal does not spin.
                                 warn!(
                                     "Controller refused us ({}); registering again in {}s",
                                     reason, DEFAULT_WAIT_SECS
@@ -1345,9 +1345,10 @@ async fn main() -> Result<()> {
                             }
                             Err(e) => {
                                 // The reference's reginit.sh exits on a failed
-                                // controller INIT and its main loop runs it again;
-                                // Starla exited 0 here, which Restart=on-failure
-                                // leaves dead. Retry, on the same assignment.
+                                // controller INIT and its main loop runs it
+                                // again; Starla exited 0 here, which
+                                // Restart=on-failure leaves dead. Retry, on the
+                                // same assignment.
                                 error!("Controller INIT failed: {}; reconnecting", e);
                                 ctrl_retry!('register_and_connect);
                             }
@@ -1373,8 +1374,8 @@ async fn main() -> Result<()> {
                     .await
                     .expect("endpoint path is always well-formed");
 
-                // Set session ID for upload body footer (per httppost --post-footer
-                // behavior)
+                // Set session ID for upload body footer (per httppost
+                // --post-footer behavior)
                 result_handler.set_session_id(session_id.clone()).await;
 
                 // Step 4: Connection loop with automatic reconnection
@@ -1443,8 +1444,8 @@ async fn main() -> Result<()> {
                     }
                     debug!("Reverse tunnel established: remote port {}", remote_port);
 
-                    // Share the SSH connection for result uploads (direct-tcpip)
-                    // and KEEP session monitoring
+                    // Share the SSH connection for result uploads
+                    // (direct-tcpip) and KEEP session monitoring
                     let keep_ssh = Arc::new(keep_ssh);
                     *ssh_for_upload.lock().await = Some(
                         // SAFETY: We need the inner SshConnection for both the
@@ -1458,7 +1459,8 @@ async fn main() -> Result<()> {
                     #[cfg(feature = "metrics-export")]
                     metrics.set_connected(true);
 
-                    // Start the result upload loop once (on first successful connection)
+                    // Start the result upload loop once (on first successful
+                    // connection)
                     if !upload_loop_started {
                         upload_loop_started = true;
                         let result_handler_loop = result_handler.clone();

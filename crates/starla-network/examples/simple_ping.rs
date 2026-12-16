@@ -97,8 +97,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                             identifier: id,
                             sequence: seq,
                         } => {
-                            // For DGRAM sockets, kernel handles identifier filtering
-                            // For RAW sockets, we need to verify both
+                            // For DGRAM sockets, kernel handles identifier
+                            // filtering For RAW sockets, we need to verify both
                             if (socket.is_dgram() || id == identifier) && seq == sequence {
                                 println!(
                                     "✓ Reply from {}: {} bytes, time={:.2}ms",

@@ -455,7 +455,8 @@ impl Sender<'_> {
                 bind_interface(&sock, opts.interface.as_deref())?;
                 sock.bind(&self.local())
                     .map_err(|e| format!("bind failed: {}", strerror(&e)))?;
-                // Paris: one flow for the whole trace; classic: a port per probe.
+                // Paris: one flow for the whole trace; classic: a port per
+                // probe.
                 let dport = match self.spec.paris {
                     Some(paris) => BASE_PORT.wrapping_add(paris),
                     None => BASE_PORT.wrapping_add(probe.seq),

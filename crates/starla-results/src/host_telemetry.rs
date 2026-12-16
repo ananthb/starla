@@ -182,7 +182,8 @@ pub fn buddyinfo_line(lowmem: Option<u32>, _msm_id: Option<u32>) -> Option<Strin
         // /proc/buddyinfo lines look like:
         //   Node 0, zone   Normal   123  45  6  ...
         // Match the C applet: skip the first 4 tokens (Node, 0,, zone, Normal),
-        // then collect integer columns and sum freemem = sum(block_kb_4 * count).
+        // then collect integer columns and sum freemem = sum(block_kb_4 *
+        // count).
         let mut nums: Vec<u64> = Vec::new();
         for line in raw.lines() {
             for tok in line.split_whitespace().skip(4) {
