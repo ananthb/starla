@@ -3034,7 +3034,8 @@ mod tests {
             dns(r#"CRONLINE 900 0 0 UNIFORM 5 evtdig -4 --aaaa example.com. -A "6001" 9.9.9.9"#);
         assert_eq!(spec.msm_id, 6001);
         assert_eq!(spec.target, "9.9.9.9");
-        assert_eq!(spec.query_argument, "example.com."); // as given, dot and all
+        assert_eq!(spec.query_argument, "example.com."); // as given, dot and
+                                                         // all
         assert_eq!((spec.qtype, spec.qclass), (28, 1));
         assert_eq!(spec.af, 4);
         assert!(!spec.rd, "evtdig sets RD only with -R or --resolv");

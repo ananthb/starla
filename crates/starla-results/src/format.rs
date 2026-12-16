@@ -186,7 +186,8 @@ impl AtlasResult {
             .or_else(|| source_ip.map(|ip| ip.to_string()))
             .unwrap_or_default();
 
-        // For DNS, size should NOT be in the envelope (it's in the result object)
+        // For DNS, size should NOT be in the envelope (it's in the result
+        // object)
         let size = match result.measurement_type {
             MeasurementType::Dns => None,
             _ => result.size,
@@ -357,8 +358,8 @@ impl AtlasResult {
             write!(s, ", \"paris_id\":{}", paris_id).unwrap();
         }
 
-        // result: if PreFormatted, use the string directly; otherwise format via
-        // format_result_value
+        // result: if PreFormatted, use the string directly; otherwise format
+        // via format_result_value
         match &self.result {
             serde_json::Value::String(pre) => {
                 // PreFormatted result string: use verbatim
@@ -522,7 +523,8 @@ mod tests {
         assert!(line.starts_with("RESULT { "));
         assert!(line.ends_with(" }\n"));
 
-        // Must have correct field order: id, fw, mver, lts, time, dst_name, af, ...
+        // Must have correct field order: id, fw, mver, lts, time, dst_name, af,
+        // ...
         let id_pos = line.find("\"id\":").unwrap();
         let fw_pos = line.find("\"fw\":").unwrap();
         let mver_pos = line.find("\"mver\":").unwrap();
@@ -629,7 +631,8 @@ mod tests {
 
     #[test]
     fn test_fullline_bypasses_envelope() {
-        // FullLine should produce the complete RESULT line body, bypassing the envelope
+        // FullLine should produce the complete RESULT line body, bypassing the
+        // envelope
         let mut result = make_ping_result();
         result.data = MeasurementData::FullLine(
             "\"id\":\"42\", \"fw\":5080, \"custom_field\":\"test\", \"cert\":[ \"PEM\" ]"
@@ -731,7 +734,8 @@ mod tests {
 
     #[test]
     fn test_http_result_minimal_envelope() {
-        // HTTP result should have all fields inside the result array, not in envelope
+        // HTTP result should have all fields inside the result array, not in
+        // envelope
         let mut result = make_ping_result();
         result.measurement_type = MeasurementType::Http;
         result.dst_name = None;
