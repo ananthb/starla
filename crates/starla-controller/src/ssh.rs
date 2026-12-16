@@ -6,9 +6,11 @@
 //! - Keepalive handling (KEEP command)
 //! - Reverse port forwarding for telnet interface
 
-use russh::client::{self, Handle, Msg};
+use russh::client::{self, ChannelOpenHandle, Handle, Msg};
 use russh::keys::ssh_key::{self, Algorithm};
-use russh::keys::{PrivateKey, PrivateKeyWithHashAlg, PublicKey, PublicKeyBase64};
+use russh::keys::{
+    PrivateKey, PrivateKeyWithHashAlg, PublicKey, PublicKeyBase64, PublicKeyOrCertificate,
+};
 use russh::{Channel, ChannelMsg, Preferred};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -350,10 +352,11 @@ impl client::Handler for AtlasClientHandler {
 
     async fn check_server_key(
         &mut self,
-        server_public_key: &PublicKey,
+        server_public_key: &PublicKeyOrCertificate,
     ) -> Result<bool, Self::Error> {
+        let server_key = server_public_key.public_key();
         self.known_hosts
-            .verify(&self.connect_host, self.connect_port, server_public_key)
+            .verify(&self.connect_host, self.connect_port, &server_key)
             .await
     }
 
@@ -364,12 +367,15 @@ impl client::Handler for AtlasClientHandler {
         connected_port: u32,
         originator_address: &str,
         originator_port: u32,
+        reply: ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> Result<(), Self::Error> {
         debug!(
             "Forwarded connection from {}:{} to {}:{}",
             originator_address, originator_port, connected_address, connected_port
         );
+
+        reply.accept().await;
 
         // Convert SSH channel to an async stream and handle directly :
         // no local TCP port needed
