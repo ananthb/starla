@@ -86,8 +86,13 @@
             clang
           ];
 
+          # Static-only aws-lc: standalone release binaries strip RPATH (Linux)
+          # or rewrite /nix/store dylibs to /usr/lib (macOS), neither of which
+          # ships libcrypto-awslc.
+          aws-lc-static = pkgs.aws-lc.override { useSharedLibraries = false; };
+
           buildInputs = with pkgs; [
-            aws-lc
+            aws-lc-static
             openssl
           ] ++ lib.optionals stdenv.hostPlatform.isLinux [
             glib
@@ -101,6 +106,11 @@
           # tell ld to accept the first copy rather than error.
           rustFlagsLinux = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux
             "-C link-arg=-Wl,--allow-multiple-definition";
+
+          rustBuildEnv = {
+            RUSTFLAGS = rustFlagsLinux;
+            AWS_LC_SYS_STATIC = "1";
+          };
 
           # Fix rscamper 0.2.2's hardcoded i8 uses in the vendored source;
           # libc::c_char is u8 on aarch64 so the upstream build fails.
@@ -206,7 +216,7 @@
               cargoLock.lockFile = ./Cargo.lock;
 
               inherit nativeBuildInputs buildInputs;
-              env.RUSTFLAGS = rustFlagsLinux;
+              env = rustBuildEnv;
               postPatch = rscamperPostPatch;
 
               doCheck = false;
@@ -246,7 +256,7 @@
               cargoLock.lockFile = ./Cargo.lock;
 
               inherit nativeBuildInputs buildInputs;
-              env.RUSTFLAGS = rustFlagsLinux;
+              env = rustBuildEnv;
               postPatch = rscamperPostPatch;
 
               buildNoDefaultFeatures = true;
@@ -270,7 +280,7 @@
               cargoLock.lockFile = ./Cargo.lock;
 
               inherit nativeBuildInputs buildInputs;
-              env.RUSTFLAGS = rustFlagsLinux;
+              env = rustBuildEnv;
               postPatch = rscamperPostPatch;
 
               cargoBuildFlags = [ "-p" "starla-tray" ];
@@ -442,7 +452,7 @@
               src = ./.;
               cargoLock.lockFile = ./Cargo.lock;
               inherit nativeBuildInputs buildInputs;
-              env.RUSTFLAGS = rustFlagsLinux;
+              env = rustBuildEnv;
               postPatch = rscamperPostPatch;
               buildPhase = ''
                 export HOME=$(mktemp -d)
@@ -463,7 +473,7 @@
               src = ./.;
               cargoLock.lockFile = ./Cargo.lock;
               inherit nativeBuildInputs buildInputs;
-              env.RUSTFLAGS = rustFlagsLinux;
+              env = rustBuildEnv;
               postPatch = rscamperPostPatch;
               buildPhase = ''
                 export HOME=$(mktemp -d)
@@ -527,6 +537,7 @@
             CARGO_INCREMENTAL = "1";
             RUST_TEST_THREADS = "4";
             RUSTFLAGS = rustFlagsLinux;
+            AWS_LC_SYS_STATIC = "1";
           };
 
         }
