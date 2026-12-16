@@ -502,18 +502,71 @@ if (stage) {
       );
     };
 
+    const globeMat = new THREE.MeshBasicMaterial({ color: 0x0d1a2c });
     world.add(
       new THREE.Mesh(
         new THREE.SphereGeometry(R, 48, 32),
-        new THREE.MeshBasicMaterial({ color: 0x0d1a2c })
+        globeMat
       )
     );
+    const rimMat = new THREE.MeshBasicMaterial({
+      color: 0x3b68a6,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.BackSide,
+      depthWrite: false
+    });
+    world.add(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(R * 1.028, 48, 32),
+        rimMat
+      )
+    );
+    const wireMat = new THREE.LineBasicMaterial({
+      color: 0x27456f,
+      transparent: true,
+      opacity: 0.45
+    });
     world.add(
       new THREE.LineSegments(
         new THREE.WireframeGeometry(new THREE.SphereGeometry(R * 1.002, 24, 12)),
-        new THREE.LineBasicMaterial({ color: 0x27456f, transparent: true, opacity: 0.45 })
+        wireMat
       )
     );
+
+    const darkMQ = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    function isDark() {
+      const t = document.documentElement.getAttribute('data-theme');
+      if (t === 'dark') return true;
+      if (t === 'light') return false;
+      return Boolean(darkMQ && darkMQ.matches);
+    }
+    function applyTheme() {
+      if (isDark()) {
+        globeMat.color.setHex(0x162b4a);
+        wireMat.color.setHex(0x5388cc);
+        wireMat.opacity = 0.55;
+        rimMat.color.setHex(0x74b6ff);
+        rimMat.opacity = 0.45;
+      } else {
+        globeMat.color.setHex(0x0d1a2c);
+        wireMat.color.setHex(0x27456f);
+        wireMat.opacity = 0.45;
+        rimMat.color.setHex(0x3b68a6);
+        rimMat.opacity = 0.25;
+      }
+      renderer.render(scene, camera);
+    }
+    applyTheme();
+    if (window.MutationObserver) {
+      new MutationObserver(applyTheme).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+    }
+    if (darkMQ && darkMQ.addEventListener) {
+      darkMQ.addEventListener('change', applyTheme);
+    }
 
     // the controller, at RIPE NCC (Amsterdam)
     const ctrlPos = toVec(52.37, 4.9, R * 1.01);
