@@ -77,7 +77,7 @@ libc = "0.2"
 # Observability - Metrics (feature-gated)
 prometheus = { version = "0.14" }
 metrics = { version = "0.24" }
-metrics-exporter-prometheus = { version = "0.18" }
+metrics-exporter-prometheus = { version = "0.19" }
 axum = { version = "0.8" }
 
 # Observability - Logging
